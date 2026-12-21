@@ -17,9 +17,9 @@ L'ordinateur a cinq niveaux, de « Très facile » à « Champion ». Le bouton 
 
 ## Les mots
 
-406 513 mots, pluriels et conjugaisons compris, tirés du lexique libre [Grammalecte](https://grammalecte.net/) (version 7.7). Les accents ne comptent pas, les noms propres et les sigles sont exclus.
+Le jeu accepte 407 128 mots de 2 à 15 lettres, pluriels et conjugaisons compris, issus de la [liste communautaire Thecoolsim/ODS9](https://github.com/Thecoolsim/ODS9/tree/cdb84ccf6952d8a2e240e6144895b1bca3c92380). Les accents ne comptent pas. Si un mot est refusé, vous pouvez le jouer quand même.
 
-Les mots de deux et trois lettres sont exactement ceux de la liste officielle en vigueur (ODS 9, 81 + 639 mots). Les mots de quatre lettres absents de cette liste ont été retirés. Pour les mots plus longs, un mot rare peut manquer : le jeu propose alors de le jouer quand même.
+Les 81 mots de deux lettres et les 639 mots de trois lettres sont vérifiés séparément. Le lexique Grammalecte 7.7 fournit les fréquences et les lemmes qui servent à choisir les mots courants et à filtrer les propositions de l’ordinateur.
 
 ## Pour les développeurs
 
@@ -32,10 +32,10 @@ Le site est statique (HTML, CSS, JavaScript sans dépendance) : il suffit de ser
 
 Tests du moteur : `node tests/engine.test.js` (règles, dictionnaire, parties simulées où chaque coup trouvé est revérifié).
 
-Reconstruire le dictionnaire à partir du [lexique Grammalecte](https://grammalecte.net/download.php?prj=fr) :
+Pour reconstruire les trois dictionnaires, télécharger le [lexique Grammalecte 7.7](https://grammalecte.net/download.php?prj=fr) et [words.js](https://raw.githubusercontent.com/Thecoolsim/ODS9/cdb84ccf6952d8a2e240e6144895b1bca3c92380/words.js). Le script vérifie la version du fichier et décompresse les mots sans exécuter le JavaScript.
 
 ```
-python tools/extract_words.py lexique-grammalecte-fr-v7.7.txt _build
+python tools/extract_words.py lexique-grammalecte-fr-v7.7.txt _build words.js
 python tools/build_dawg.py _build/mots.txt data/mots.bin
 python tools/build_dawg.py _build/mots_ordi.txt data/mots-ordi.bin
 python tools/build_dawg.py _build/mots_courants.txt data/mots-courants.bin
@@ -43,4 +43,4 @@ python tools/build_dawg.py _build/mots_courants.txt data/mots-courants.bin
 
 ## Licences
 
-Le code est sous licence MIT (fichier `LICENSE`). Les listes de mots du dossier `data/` sont tirées du lexique Grammalecte et restent sous licence [MPL 2.0](https://www.mozilla.org/MPL/2.0/).
+Le code est sous licence MIT (fichier `LICENSE`). Le dépôt Thecoolsim/ODS9 fournit le fichier de mots et publie une [licence MIT](data/ODS9-LICENSE.txt) © 2026 Simon Adjatan. [Grammalecte](https://grammalecte.net/) est sous licence [MPL 2.0](https://www.mozilla.org/MPL/2.0/).

@@ -933,7 +933,7 @@
         para('Quand le sac est vide et qu’un joueur a posé toutes ses lettres, il gagne la valeur des lettres restées chez l’autre, qui la perd.'),
         para('Quand le sac est vide, passez une fois pour pouvoir ensuite choisir « Terminer ». Si l’ordinateur a terminé, vous pouvez encore jouer. Si personne ne vide son chevalet, chacun perd la valeur de ses lettres restantes.'),
         h('h3', { text: 'Les mots acceptés' }),
-        para('Plus de 400 000 mots, avec les pluriels et toutes les conjugaisons, tirés du lexique libre Grammalecte. Les mots de deux et trois lettres sont exactement ceux de la liste officielle en vigueur (ODS 9). Les noms propres et les sigles ne comptent pas, ni les accents : « été » s’écrit ETE.'),
+        para('Le jeu accepte 407 128 mots de 2 à 15 lettres, pluriels et conjugaisons compris, d’après la liste communautaire Thecoolsim/ODS9. Les accents ne comptent pas. Par exemple, « été » s’écrit ETE.'),
         para('Un mot rare peut manquer. Si un mot que vous connaissez est refusé, vous pouvez le jouer quand même.'),
         h('h3', { text: 'Les lettres du sac' }),
         para('Chaque tuile montre sa valeur ; le chiffre en dessous dit combien il y en a dans le sac.'),
@@ -976,7 +976,7 @@
 
   function loadDictionaries() {
     function get(url) {
-      return fetch(url).then(function (r) {
+      return fetch(url + '?v=ods9-407128').then(function (r) {
         if (!r.ok) throw new Error(url + ' ' + r.status);
         return r.arrayBuffer();
       });

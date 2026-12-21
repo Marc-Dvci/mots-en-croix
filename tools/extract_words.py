@@ -1,16 +1,16 @@
-"""Build the word list for the game from the Grammalecte lexicon (MPL 2.0).
+"""Build playable words from Thecoolsim/ODS9 and rank them using Grammalecte.
 
-Usage: python tools/extract_words.py <lexique-grammalecte-fr-vX.txt> <out_dir>
+Usage: python tools/extract_words.py <lexique-grammalecte-fr-vX.txt> <out_dir> <words.js>
 Writes mots.txt (every playable word), mots_ordi.txt (the words the computer
 may play: mots.txt without the rude words of tools/mots_grossiers.txt) and
 mots_courants.txt (the most common of those, for the easier computer levels
 and the hint). Words are uppercased, accents removed, letters A-Z only,
 length 2 to 15.
 
-Short words follow the official ODS 9 lists: two- and three-letter words are
-exactly those of tools/mots_2_3_lettres.txt, and the four-letter words listed
-in tools/hors_liste_4_lettres.txt are left out.
+The source revision and license are documented in README.md.
 """
+import base64, gzip, hashlib, re
+from pathlib import Path
 import sys, unicodedata, collections, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -23,15 +23,31 @@ EXCLUDED_TAGS = {"npr", "prn", "patr", "ponc", "err", "sign", "sfx", "pfx",
                  "nbro", "div", "loc.patr", "symb"}
 EXCLUDED_SUBDICT = {"X", "X/X", "X/R"}
 EXCLUDED_NOTES = {"symb", "abty", "sig"}
-EXCLUDED_WORDS = {"AE", "OE", "PT"}
 
 def fold(word):
     word = word.replace("œ", "oe").replace("Œ", "OE").replace("æ", "ae").replace("Æ", "AE")
     nfkd = unicodedata.normalize("NFD", word)
     return "".join(c for c in nfkd if not unicodedata.combining(c)).upper()
 
-def main(src, out_dir):
-    words, freq, lemmas = set(), collections.defaultdict(int), collections.defaultdict(set)
+def playable_words(path):
+    # Read the data declaration without executing any JavaScript.
+    data = Path(path).read_bytes().replace(b"\r\n", b"\n")
+    if hashlib.sha256(data).hexdigest() != "e6dcb6b51f9ae23786b706ded689ec3e49c888dd3a08620939d0ed3b186c35a0":
+        raise ValueError("Unexpected words.js revision. Check the source in README.md")
+    payload = re.fullmatch(rb'const WORDS_GZ="([A-Za-z0-9+/=]+)";\s*', data)
+    if not payload:
+        raise ValueError("Invalid words.js declaration")
+    lines = gzip.decompress(base64.b64decode(payload[1], validate=True)).decode("ascii").splitlines()
+    if not all(w.isalpha() and w.isupper() for w in lines):
+        raise ValueError("Expected A-Z words")
+    words = {w for w in lines if 2 <= len(w) <= 15}
+    if {w for w in words if len(w) <= 3} != read_list("mots_2_3_lettres.txt"):
+        raise ValueError("Short word list mismatch")
+    return words
+
+def main(src, out_dir, dictionary):
+    words = playable_words(dictionary)
+    freq, lemmas = collections.defaultdict(int), collections.defaultdict(set)
     with open(src, encoding="utf-8") as fh:
         header = None
         for line in fh:
@@ -50,23 +66,20 @@ def main(src, out_dir):
             if flex != flex.lower():          # acronyms, names
                 continue
             w = fold(flex)
-            if not (2 <= len(w) <= 15) or not w.isascii() or not w.isalpha():
+            if w not in words:
                 continue
-            if w in EXCLUDED_WORDS:
-                continue
-            words.add(w)
             lemmas[w].add(fold(cols[3]))
             try:
                 freq[w] = max(freq[w], int(cols[19]))
             except ValueError:
                 pass
-    short, not_four = read_list("mots_2_3_lettres.txt"), read_list("hors_liste_4_lettres.txt")
-    words = {w for w in words if len(w) > 3 and w not in not_four} | short
     os.makedirs(out_dir, exist_ok=True)
     rude_lemmas = {fold(w) for w in read_list("mots_grossiers.txt")}
     def rude(w):
         # a form is left out only when every word it can come from is rude (FOUS stays: fou)
-        return lemmas[w] <= rude_lemmas if lemmas.get(w) else w in rude_lemmas
+        if lemmas.get(w):
+            return lemmas[w] <= rude_lemmas
+        return w in rude_lemmas or (w.endswith("S") and w[:-1] in rude_lemmas)
     allw = sorted(words)
     computer = [w for w in allw if not rude(w)]
     common = [w for w in computer if freq[w] >= 4]
@@ -76,4 +89,4 @@ def main(src, out_dir):
     print(f"{len(allw)} words, {len(allw) - len(computer)} left to the player only, {len(common)} common")
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], sys.argv[3])

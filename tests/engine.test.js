@@ -26,6 +26,10 @@ const full = loadDawg('mots.bin');
 const ordi = loadDawg('mots-ordi.bin');
 const common = loadDawg('mots-courants.bin');
 const dicts = { full: ordi, common };
+['GLUE', 'ANTAN', 'ASPI', 'BIGO', 'DONG', 'AIRBUS', 'ANTIFEU', 'ALCOTEST', 'COVID'].forEach(w => {
+  check(full.has(w) && ordi.has(w), 'restored word ' + w);
+});
+check(!full.has('ABLOC') && !ordi.has('ABLOC') && !common.has('ABLOC'), 'obsolete entry removed');
 
 /* 1. Word lists round-trip through the DAWG. */
 const listPath = path.join(root, '_build', 'mots.txt');
