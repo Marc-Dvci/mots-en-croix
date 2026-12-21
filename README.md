@@ -9,9 +9,9 @@ On pose des mots sur un plateau de 15 × 15 cases avec 7 lettres tirées du sac,
 - 102 lettres, dont 2 jokers, avec les valeurs et les quantités françaises (Z, Y, X, W et K valent 10 ; J et Q valent 8) ;
 - cases lettre ×2, lettre ×3, mot ×2 et mot ×3 ;
 - le premier mot passe par l'étoile du centre ; 50 points de bonus pour les 7 lettres posées d'un coup ;
-- tirage au sort pour savoir qui commence (la lettre la plus proche du A) ;
+- vous commencez et pouvez passer ou changer des lettres pour laisser l’ordinateur jouer en premier ;
 - changement de lettres tant qu'il en reste au moins 7 dans le sac ;
-- fin de partie quand le sac est vide et qu'un joueur a posé toutes ses lettres, ou quand chacun a passé son tour trois fois de suite.
+- fin de partie quand le sac est vide et qu'un joueur a posé toutes ses lettres, ou quand les deux joueurs ont terminé. Quand le sac est vide, passer une fois permet ensuite de choisir « Terminer ».
 
 L'ordinateur a cinq niveaux, de « Très facile » à « Champion ». Le bouton « Une idée ? » propose un mot, « Vérifier un mot » dit si un mot est accepté, et la partie est enregistrée dans le navigateur : on peut fermer la page et la reprendre plus tard. Le jeu marche à la souris, au clavier et au doigt, sur ordinateur, tablette et téléphone.
 

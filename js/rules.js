@@ -21,10 +21,10 @@
   /* Bonus squares, drawn on one eighth of the board and mirrored:
      8 word ×3, 17 word ×2 (the centre included), 12 letter ×3, 24 letter ×2. */
   var OCTANT = {
-    TW: [[0, 3]],
-    DW: [[1, 1], [3, 3], [5, 5], [2, 7], [7, 7]],
-    TL: [[0, 0], [3, 5]],
-    DL: [[0, 7], [1, 6], [2, 4], [5, 7]]
+    TW: [[0, 0], [0, 7]],
+    DW: [[1, 1], [2, 2], [3, 3], [4, 4], [7, 7]],
+    TL: [[1, 5], [5, 5]],
+    DL: [[0, 3], [2, 6], [3, 7], [6, 6]]
   };
   var PREMIUM = [];
   var LM = new Int8Array(N * N);

@@ -72,6 +72,24 @@ const prem = { TW: 0, DW: 0, TL: 0, DL: 0 };
 MC.PREMIUM.forEach(p => { if (p) prem[p]++; });
 check(prem.TW === 8 && prem.DW === 17 && prem.TL === 12 && prem.DL === 24, 'premium counts ' + JSON.stringify(prem));
 check(MC.PREMIUM[MC.CENTER] === 'DW', 'centre square doubles the word');
+// Independent row-by-row check. Counts and symmetry alone miss displaced bonuses.
+const rows = [
+  'T..l...T...l..T',
+  '.D...t...t...D.',
+  '..D...l.l...D..',
+  'l..D...l...D..l',
+  '....D.....D....',
+  '.t...t...t...t.',
+  '..l...l.l...l..',
+  'T..l...D...l..T'
+];
+for (let i = 0; i < 225; i++) {
+  const r = Math.floor(i / 15), c = i % 15;
+  const mark = rows[Math.min(r, 14 - r)][c];
+  check(MC.PREMIUM[i] === ({T:'TW', D:'DW', t:'TL', l:'DL', '.':''})[mark], 'bonus at ' + i);
+  check(MC.WM[i] === (mark === 'T' ? 3 : mark === 'D' ? 2 : 1), 'word multiplier at ' + i);
+  check(MC.LM[i] === (mark === 't' ? 3 : mark === 'l' ? 2 : 1), 'letter multiplier at ' + i);
+}
 for (let r = 0; r < 15; r++) for (let c = 0; c < 15; c++) {
   check(MC.PREMIUM[r * 15 + c] === MC.PREMIUM[c * 15 + r], 'layout symmetric');
 }
@@ -83,6 +101,11 @@ for (let r = 0; r < 15; r++) for (let c = 0; c < 15; c++) {
   let v = MC.validate(b, [{ i: C, ch: 'L' }, { i: C + 1, ch: 'A' }], full);
   check(v.ok && v.words[0].word === 'LA', 'first move LA');
   check(v.score === (1 + 1) * 2, 'LA on center doubles: ' + v.score);
+  for (const step of [1, -1, 15, -15]) {
+    const tiles = Array.from('MAISON', (ch, j) => ({ i: C + step * (step < 0 ? 5 - j : j), ch }));
+    v = MC.validate(b, tiles, full);
+    check(v.ok && v.score === 16, 'MAISON crosses one double letter and the star: ' + v.score);
+  }
   v = MC.validate(b, [{ i: C + 1, ch: 'L' }, { i: C + 2, ch: 'A' }], full);
   check(!v.ok && v.code === 'center', 'first move must cover center');
   v = MC.validate(b, [{ i: C, ch: 'L' }, { i: C + 16, ch: 'A' }], full);

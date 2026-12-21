@@ -97,25 +97,13 @@
     while (state.cpu.length < 7 && state.bag.length) state.cpu.push(drawTile());
   }
 
-  /* Who starts: each player draws a letter, the one closest to A begins.
-     Jokers and equal letters are drawn again; the letters go back in the bag. */
-  function drawForFirst(bag) {
-    for (;;) {
-      var p = bag[Math.floor(Math.random() * bag.length)];
-      var c = bag[Math.floor(Math.random() * bag.length)];
-      if (p !== '?' && c !== '?' && p !== c) return { p: p, c: c, first: p < c ? 'p' : 'c' };
-    }
-  }
-
   function newGame(level) {
     state = {
       v: 2, level: level, board: [], bag: MC.newBag(), rack: [], cpu: [],
-      scores: { p: 0, c: 0 }, turn: null, history: [], passes: 0, over: false,
+      scores: { p: 0, c: 0 }, turn: 'p', history: [], cpuPasses: 0, over: false,
       last: [], nextId: 1, ended: null
     };
     for (var i = 0; i < N * N; i++) state.board.push('');
-    var draw = drawForFirst(state.bag);
-    state.turn = draw.first;
     fillPlayer();
     fillComputer();
     pending = []; selectedId = null; cursor = null; undoStack = []; busy = false;
@@ -123,40 +111,16 @@
     store(PREFS_KEY, prefs);
     save();
     update();
-    showDraw(draw);
-  }
-
-  function showDraw(draw) {
-    function begin() {
-      if (!state || state.over || busy) return;
-      if (state.turn === 'c' && !state.history.length) { computerTurn(); return; }
-      update();
-      say('À vous de commencer ! Touchez une lettre de votre chevalet, puis une case. Le premier mot doit passer par l’étoile du centre.');
-    }
-    var pair = h('div', { class: 'draw-pair' }, [
-      h('figure', null, [tileEl(draw.p), h('figcaption', { text: 'Vous' })]),
-      h('figure', null, [tileEl(draw.c), h('figcaption', { text: 'Ordinateur' })])
-    ]);
-    say(draw.first === 'p' ? 'Vous commencez.' : 'L’ordinateur commence.');
-    modal({
-      title: 'Qui commence ?',
-      body: [
-        h('p', { text: 'Chacun a tiré une lettre au hasard. La plus proche du A commence.' }),
-        pair,
-        h('p', { class: 'lead', text: draw.first === 'p' ? 'Votre ' + draw.p + ' passe avant le ' + draw.c + ' : vous commencez !'
-          : 'Le ' + draw.c + ' passe avant votre ' + draw.p + ' : l’ordinateur commence.' })
-      ],
-      actions: [{ label: draw.first === 'p' ? 'Commencer' : 'D’accord', primary: true, onClick: function () { closeModal(); begin(); } }],
-      onCancel: begin
-    });
+    say('À vous de commencer ! Posez un mot sur l’étoile, changez des lettres ou passez votre tour.');
   }
 
   function validState(s) {
     return s && s.v === 2 && s.board && s.board.length === N * N && s.rack && s.cpu && s.bag && s.scores && s.history;
   }
 
-  /* Official rule: the game stops when both players have passed three times in a row. */
-  var PASSES_TO_END = 6;
+  function canFinish() {
+    return state && !state.over && (state.passedEmpty || state.cpuPasses >= 2);
+  }
 
   function pushUndo() {
     undoStack.push(JSON.stringify(state));
@@ -311,6 +275,7 @@
     els.shuffle.disabled = !(state && !state.over && state.rack.length > 1);
     els.exchange.disabled = !act;
     els.pass.disabled = !act;
+    els.pass.textContent = canFinish() ? 'Terminer' : 'Passer mon tour';
     els.hint.disabled = !act;
     els.undo.disabled = !(dict && !busy && undoStack.length && state && !state.over);
   }
@@ -559,30 +524,33 @@
     state.last = [];
     pending = []; selectedId = null; cursor = null;
     fillPlayer();
-    state.passes = 0;
     if (!state.rack.length && !state.bag.length) { finish('p'); return; }
+    if (state.cpuPasses >= 2) {
+      save();
+      update();
+      say('L’ordinateur a terminé. À vous de rejouer !');
+      return;
+    }
     computerTurn();
   }
 
   function pass() {
     if (!canAct()) return;
-    var body = [h('p', { text: 'Vous ne posez rien ce tour-ci, et c’est à l’ordinateur de jouer.' })];
-    if (state.passes === PASSES_TO_END - 1) {
-      body.push(h('p', { class: 'note', text: 'Chacun aura alors passé trois fois de suite : la partie s’arrêtera, et chacun perdra la valeur de ses lettres.' }));
-    } else if (state.passes >= 2) {
-      body.push(h('p', { class: 'note', text: 'Si chacun passe trois fois de suite, la partie s’arrête.' }));
-    }
+    var ending = canFinish();
     modal({
-      title: 'Passer votre tour ?',
-      body: body,
+      title: ending ? 'Terminer votre jeu ?' : 'Passer votre tour ?',
+      body: [h('p', { text: ending
+        ? 'Vous ne poserez plus de lettres. L’ordinateur finira de jouer s’il le peut.'
+        : 'Vous ne posez rien ce tour-ci, et c’est à l’ordinateur de jouer.' })],
       actions: [
-        { label: 'Oui, passer mon tour', primary: true, onClick: function () {
+        { label: ending ? 'Oui, terminer' : 'Oui, passer mon tour', primary: true, onClick: function () {
           closeModal();
           pushUndo();
           pending = []; selectedId = null; cursor = null;
           state.history.push({ who: 'p', kind: 'pass' });
-          state.passes++;
-          if (state.passes >= PASSES_TO_END) { finish(null); return; }
+          if (ending && state.cpuPasses) { finish(null); return; }
+          if (ending) state.playerDone = true;
+          if (!state.bag.length) state.passedEmpty = true;
           computerTurn();
         } },
         { label: 'Non, continuer' }
@@ -637,7 +605,6 @@
           fillPlayer();
           back.forEach(function (ch) { state.bag.push(ch); });
           state.history.push({ who: 'p', kind: 'exchange', count: back.length });
-          state.passes = 0;
           computerTurn();
         } },
         { label: 'Annuler' }
@@ -724,7 +691,7 @@
         state.last = res.tiles.map(function (t) { return t.i; });
         state.history.push({ who: 'c', kind: 'play', word: mainWord(v).word, score: v.score, bingo: !!v.bingo });
         fillComputer();
-        state.passes = 0;
+        state.cpuPasses = 0;
         if (!state.cpu.length && !state.bag.length) { busy = false; finish('c'); return; }
       }
     }
@@ -734,18 +701,22 @@
       res.letters.forEach(function (ch) { state.bag.push(ch); });
       state.history.push({ who: 'c', kind: 'exchange', count: res.letters.length });
       state.last = [];
-      state.passes = 0;
+      state.cpuPasses = 0;
     } else if (res.kind === 'pass') {
       state.history.push({ who: 'c', kind: 'pass' });
       state.last = [];
-      state.passes++;
+      if (state.bag.length < 7) state.cpuPasses = (state.cpuPasses || 0) + 1;
     }
     busy = false;
-    if (state.passes >= PASSES_TO_END) { finish(null); return; }
+    if (state.playerDone) {
+      if (res.kind === 'pass') { finish(null); return; }
+      computerTurn();
+      return;
+    }
     state.turn = 'p';
     save();
     update();
-    say('À vous de jouer !');
+    say(state.cpuPasses >= 2 ? 'L’ordinateur a terminé. Jouez encore ou choisissez « Terminer ».' : 'À vous de jouer !');
   }
 
   /* outWho: 'p' or 'c' when that player used all their letters, null when both kept passing. */
@@ -795,7 +766,7 @@
     var e = state.ended || {};
     if (e.out === 'p') body.push(h('p', { text: 'Vous avez posé toutes vos lettres : vous gagnez les ' + points(e.cLeft) + ' des lettres de l’ordinateur.' }));
     else if (e.out === 'c') body.push(h('p', { text: 'L’ordinateur a posé toutes ses lettres : vos lettres restantes (' + points(e.pLeft) + ') lui reviennent.' }));
-    else body.push(h('p', { text: 'Chacun a passé son tour trois fois de suite : chacun perd la valeur des lettres qui lui restent.' }));
+    else body.push(h('p', { text: 'La partie est terminée. Chacun perd la valeur des lettres qui lui restent.' }));
     body.push(h('p', { text: 'Parties gagnées : ' + stats.won + ' sur ' + stats.played + '.  Votre meilleur score : ' + points(stats.best) + '.' }));
     modal({
       title: title,
@@ -944,7 +915,7 @@
         h('h3', { text: 'Le but' }),
         para('Former des mots sur le plateau, comme dans des mots croisés, et marquer plus de points que l’ordinateur.'),
         h('h3', { text: 'Qui commence' }),
-        para('Chaque joueur tire une lettre au hasard : celui dont la lettre est la plus proche du A commence. Les jokers ne comptent pas. Puis chacun tire 7 lettres.'),
+        para('Chacun reçoit 7 lettres. Vous commencez. Pour laisser l’ordinateur jouer en premier, passez votre tour ou changez des lettres.'),
         h('h3', { text: 'Poser un mot' }),
         para('Touchez une lettre de votre chevalet, puis la case où la poser. Vous pouvez aussi faire glisser les lettres avec le doigt ou la souris. Avec un clavier, cliquez sur une case puis tapez le mot.'),
         para('Le premier mot passe par l’étoile du centre. Ensuite, chaque mot doit toucher une lettre déjà posée, et toutes les lettres d’un coup sont sur une même ligne ou une même colonne.'),
@@ -960,7 +931,7 @@
         para('Tant qu’il reste au moins 7 lettres dans le sac, vous pouvez changer tout ou partie de vos lettres. Cela compte comme votre tour. Vous pouvez aussi passer votre tour.'),
         h('h3', { text: 'Fin de la partie' }),
         para('Quand le sac est vide et qu’un joueur a posé toutes ses lettres, il gagne la valeur des lettres restées chez l’autre, qui la perd.'),
-        para('Si chaque joueur passe son tour trois fois de suite, la partie s’arrête aussi : chacun perd la valeur des lettres qui lui restent.'),
+        para('Quand le sac est vide, passez une fois pour pouvoir ensuite choisir « Terminer ». Si l’ordinateur a terminé, vous pouvez encore jouer. Si personne ne vide son chevalet, chacun perd la valeur de ses lettres restantes.'),
         h('h3', { text: 'Les mots acceptés' }),
         para('Plus de 400 000 mots, avec les pluriels et toutes les conjugaisons, tirés du lexique libre Grammalecte. Les mots de deux et trois lettres sont exactement ceux de la liste officielle en vigueur (ODS 9). Les noms propres et les sigles ne comptent pas, ni les accents : « été » s’écrit ETE.'),
         para('Un mot rare peut manquer. Si un mot que vous connaissez est refusé, vous pouvez le jouer quand même.'),
