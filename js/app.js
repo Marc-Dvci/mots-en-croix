@@ -283,7 +283,6 @@
       if (e.kind === 'play') {
         li.appendChild(h('span', { class: 'h-word', text: e.word }));
         if (e.bingo) li.appendChild(h('span', { class: 'badge', text: '7 lettres' }));
-        if (e.who === 'c') li.appendChild(defLink(e.word, 'définition'));
         li.appendChild(h('span', { class: 'h-pts', text: '+' + e.score }));
       } else if (e.kind === 'exchange') {
         li.appendChild(h('span', { class: 'h-note', text: 'a changé ' + plural(e.count, 'lettre') }));

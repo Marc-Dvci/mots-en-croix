@@ -68,7 +68,6 @@ a { color: #0f5c99; }
 .bag { order: 6; }
 .history { order: 7; }
 .legend { order: 8; }
-.footer { order: 9; }
 .layout > *, .panel > * { width: 100%; max-width: 640px; }
 .play { width: auto; max-width: none; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 
@@ -183,7 +182,7 @@ body.compact .plabel b { font-size: calc(var(--cell) * .42); }
 
 .message {
   min-height: 3em; padding: 4px 0 4px 14px;
-  border-left: 5px solid var(--line);
+  border-left: 5px solid transparent;
   font-size: 1.08em;
 }
 .message.good { border-left-color: var(--good); }
@@ -222,11 +221,10 @@ body.compact .plabel b { font-size: calc(var(--cell) * .42); }
 .history .empty { color: var(--muted); border-top: 0; }
 .badge { font-size: .8em; font-weight: 700; color: #fff; background: var(--tw); border-radius: 999px; padding: 0 8px; }
 
-/* Legend + footer */
+/* Legend */
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: .92em; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .sw { display: inline-block; width: 1.1em; height: 1.1em; border-radius: 3px; }
-.footer { margin: 0; color: var(--muted); font-size: .82em; }
 
 /* Dialogs */
 .modal {
