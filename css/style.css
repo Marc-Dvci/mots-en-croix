@@ -140,11 +140,16 @@ body.wide .legend { display: none; }
 .p-DW { background: var(--dw); color: var(--dw-ink); }
 .p-TL { background: var(--tl); color: var(--tl-ink); }
 .p-DL { background: var(--dl); color: var(--dl-ink); }
-.plabel { display: flex; flex-direction: column; align-items: center; line-height: 1; font-weight: 700; pointer-events: none; }
-.plabel b { font-size: calc(var(--cell) * .44); font-weight: 700; }
-.plabel small { font-size: calc(var(--cell) * .215); font-weight: 700; text-transform: uppercase; margin-top: 0; }
+/* Small print is drawn large, then scaled down: a minimum text size set in the
+   browser can't push it out of its square. */
+.plabel {
+  position: absolute; left: 50%; top: 50%; width: max-content; transform: translate(-50%, -50%) scale(.25);
+  display: flex; flex-direction: column; align-items: center; line-height: 1; font-weight: 700; pointer-events: none;
+}
+.plabel b { font-size: calc(var(--cell) * 1.6); font-weight: 700; }
+.plabel small { font-size: calc(var(--cell) * .74); font-weight: 700; text-transform: uppercase; }
 body.compact .plabel small { display: none; }
-body.compact .plabel b { font-size: calc(var(--cell) * .54); }
+body.compact .plabel b { font-size: calc(var(--cell) * 2.1); }
 .star { font-size: calc(var(--cell) * .74); line-height: 1; color: var(--dw-ink); pointer-events: none; }
 .cell.cursor::after {
   content: "→"; position: absolute; inset: 0;
@@ -176,7 +181,7 @@ body.compact .plabel b { font-size: calc(var(--cell) * .54); }
 }
 .tile .v {
   position: absolute; right: calc(var(--ts) * .065); bottom: calc(var(--ts) * .08);
-  font-size: calc(var(--ts) * .35); line-height: .72; pointer-events: none;
+  font-size: calc(var(--ts) * .7); line-height: .72; transform: scale(.5); transform-origin: right bottom; pointer-events: none;
 }
 .tile.joker { --t1: #ffffff; --t2: #edf2f5; --t3: #a9b7c0; }
 .tile.joker .L { color: #0b6480; top: calc(var(--ts) * .19); }
