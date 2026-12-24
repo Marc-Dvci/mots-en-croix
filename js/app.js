@@ -8,10 +8,10 @@
   var PREFS_KEY = 'mots-en-croix/prefs';
   var COMPUTER_PAUSE = 1100;
   var LEVELS = [
-    { n: 1, name: 'Très facile', help: 'Joue de petits mots simples.' },
+    { n: 1, name: 'Très facile', help: 'Joue des mots courants qui rapportent peu.' },
     { n: 2, name: 'Facile', help: 'Joue des mots courants, sans se presser.' },
     { n: 3, name: 'Moyen', help: 'Un adversaire de bonne compagnie.' },
-    { n: 4, name: 'Fort', help: 'Cherche le meilleur coup, avec des mots courants.' },
+    { n: 4, name: 'Fort', help: 'Joue de bons coups, avec des mots courants.' },
     { n: 5, name: 'Champion', help: 'Connaît tous les mots du dictionnaire.' }
   ];
   var PREMIUM_TEXT = { TW: ['×3', 'mot'], DW: ['×2', 'mot'], TL: ['×3', 'lettre'], DL: ['×2', 'lettre'] };
