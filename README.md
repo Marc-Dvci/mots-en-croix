@@ -43,4 +43,4 @@ python tools/build_dawg.py _build/mots_courants.txt data/mots-courants.bin
 
 ## Licences
 
-Le code est sous licence MIT (fichier `LICENSE`). Le dépôt Thecoolsim/ODS9 fournit le fichier de mots et publie une [licence MIT](data/ODS9-LICENSE.txt) © 2026 Simon Adjatan. [Grammalecte](https://grammalecte.net/) est sous licence [MPL 2.0](https://www.mozilla.org/MPL/2.0/).
+Le code est sous licence MIT (fichier `LICENSE`). Le dépôt Thecoolsim/ODS9 fournit le fichier de mots et publie une [licence MIT](data/ODS9-LICENSE.txt) © 2026 Simon Adjatan. [Grammalecte](https://grammalecte.net/) est sous licence [MPL 2.0](https://www.mozilla.org/MPL/2.0/). Les lettres des tuiles utilisent la police Fira Sans, sous licence [SIL Open Font License 1.1](fonts/FiraSans-OFL.txt).

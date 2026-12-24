@@ -269,7 +269,7 @@
       els.play.textContent = 'Nouvelle partie';
     } else {
       els.play.disabled = !(v && v.ok);
-      els.play.textContent = v && v.ok ? 'Jouer  (' + points(v.score) + ')' : 'Jouer';
+      els.play.textContent = v && v.ok ? 'Jouer (' + points(v.score).replace(' ', '\u00a0') + ')' : 'Jouer';
     }
     els.recall.disabled = !(act && pending.length);
     els.shuffle.disabled = !(state && !state.over && state.rack.length > 1);
@@ -947,29 +947,43 @@
 
   /* ---------- sizes ---------- */
 
+  /* The board takes all the room it can: either beside the panel, using the full
+     height, or above the rack, using the full width. The larger board wins. */
   function layout() {
-    var vw = document.documentElement.clientWidth, vh = window.innerHeight;
-    var wide = vw >= 860 && vw >= vh * 1.08;
-    document.body.classList.toggle('wide', wide);
-    var top = els.topbar.offsetHeight;
-    var cell, rt;
+    var root = document.documentElement, body = document.body;
+    var vw = root.clientWidth, vh = window.innerHeight, dpr = window.devicePixelRatio || 1;
+    function snap(px) { return Math.floor(px * dpr + 0.01) / dpr; }
+    function set(name, px) { root.style.setProperty(name, px + 'px'); }
+    var gap = Math.max(1, Math.round((vw < 600 ? 1 : 2) * dpr)) / dpr;
+    var pad = snap(vw < 600 ? 3 : 5);
+    var extra = 14 * gap + 2 * pad;
+    set('--gap', gap);
+    set('--pad', pad);
+    set('--vh', vh);
+
+    body.classList.remove('wide');
+    var rt = Math.floor(Math.max(34, Math.min(64, (vw - 12 - 20 - 36) / 7)));
+    set('--rt', rt);
+    var around = els.topbar.offsetHeight + els.scores.offsetHeight + els.hand.offsetHeight + 86;
+    var byWidth = (vw - 6 - extra) / 15;
+    var byHeight = (vh - around - extra) / 15;
+    var tall = Math.min(byWidth, byHeight);
+
+    var panelMin = vw < 900 ? 320 : 360;
+    var side = Math.min((vh - 16 - extra) / 15, (vw - 24 - 20 - panelMin - extra) / 15);
+
+    var wide = vw >= 640 && side >= tall;
+    /* In a column, squares never get too small to touch: the page scrolls instead. */
+    var cell = snap(Math.max(18, Math.min(84, wide ? side : Math.min(byWidth, Math.max(byHeight, 30)))));
+    body.classList.toggle('wide', wide);
     if (wide) {
-      var panel = Math.min(420, Math.max(330, Math.round(vw * 0.3)));
-      var byW = (vw - panel - 32 - 40 - 40) / 15;
-      var byH = (vh - top - 32 - 40 - 12 - 24 - 14) / (15 + 1.3);
-      cell = Math.floor(Math.max(24, Math.min(byW, byH, 58)));
-      rt = Math.round(Math.max(46, Math.min(72, cell * 1.3)));
-    } else {
-      rt = Math.floor(Math.max(34, Math.min(62, (vw - 16 - 24 - 48 - 4) / 7)));
-      /* Keep scores, board, rack, message and the « Jouer » button on one screen
-         (tablets), without letting squares get too small to touch. */
-      var byHeight = (vh - top - rt - 24 - 400) / 15;
-      cell = Math.floor(Math.max(18, Math.min((vw - 16 - 40) / 15, Math.max(byHeight, 28), 42)));
+      var panel = Math.floor(Math.min(560, vw - 24 - 20 - 15 * cell - extra));
+      set('--panel', panel);
+      body.classList.toggle('roomy', panel >= 28 * parseFloat(getComputedStyle(body).fontSize));
+      set('--rt', Math.floor(Math.max(38, Math.min(76, (panel - 24 - 36) / 7, vh * 0.11))));
     }
-    document.documentElement.style.setProperty('--cell', cell + 'px');
-    document.documentElement.style.setProperty('--rt', rt + 'px');
-    document.body.classList.toggle('compact', cell < 31);
-    els.panel.style.minHeight = wide ? els.playArea.offsetHeight + 'px' : '';
+    set('--cell', cell);
+    body.classList.toggle('compact', cell < 34);
   }
 
   /* ---------- start ---------- */
@@ -1009,10 +1023,9 @@
   }
 
   function init() {
-    ['topbar', 'board', 'rack', 'panel', 'lastmove', 'message', 'history', 'bag', 'lvl', 'modal'].forEach(function (id) {
+    ['topbar', 'board', 'rack', 'scores', 'hand', 'lastmove', 'message', 'history', 'bag', 'lvl', 'modal'].forEach(function (id) {
       els[id] = document.getElementById(id);
     });
-    els.playArea = document.getElementById('play');
     els.rackWrap = document.getElementById('rack-wrap');
     els.modalBox = document.getElementById('modal-box');
     els.scoreP = document.getElementById('score-p');
